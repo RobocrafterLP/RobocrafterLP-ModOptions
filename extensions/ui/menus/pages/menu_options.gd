@@ -6,9 +6,17 @@ const MOD_TAB_NAME := "RobocrafterLPModOptionsTab"
 const MOD_BUTTON_ICON := preload("res://ui/menus/global/mods_icon.png")
 
 
+func _enter_tree() -> void:
+	# buttons_tab_np is exported on a shared scene resource. Give this menu
+	# instance its own array before the child tab controller enters _ready().
+	var button_controller = get_node_or_null("Buttons")
+	if button_controller != null:
+		button_controller.buttons_tab_np = button_controller.buttons_tab_np.duplicate()
+	_inject_mod_options_tab()
+
+
 func _ready() -> void:
 	._ready()
-	call_deferred("_inject_mod_options_tab")
 
 
 func _inject_mod_options_tab() -> void:
@@ -42,6 +50,7 @@ func _inject_mod_options_tab() -> void:
 		button.text = "Mods"
 		button.icon = MOD_BUTTON_ICON
 		button_container.add_child_below_node(template, button)
-		button_controller.buttons_tab_np.push_back(button.get_path())
-		button_controller.buttons_tab.push_back(button)
+		# This path is relative to Buttons and is available when its tab
+		# controller resolves buttons_tab_np in _ready().
+		button_controller.buttons_tab_np.push_back(NodePath("HBoxContainer2/" + MOD_BUTTON_NAME))
 		button.connect("pressed", button_controller, "_change_tab", [tab_index])

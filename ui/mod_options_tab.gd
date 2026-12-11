@@ -1,6 +1,7 @@
 extends HBoxContainer
 
 const SIDEBAR_WIDTH := 300.0
+const BASE_THEME := preload("res://resources/themes/base_theme.tres")
 
 var manager = null
 var _sidebar: VBoxContainer
@@ -10,6 +11,7 @@ var _selected_mod_id := ""
 
 func build() -> void:
 	name = "RobocrafterLPModOptionsTab"
+	theme = BASE_THEME
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	set("custom_constants/separation", 18)

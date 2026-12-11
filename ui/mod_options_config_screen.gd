@@ -2,6 +2,8 @@ extends ScrollContainer
 
 const FONT := preload("res://resources/fonts/actual/base/font_40_outline.tres")
 const SECTION_FONT := preload("res://resources/fonts/actual/base/font_26_outline.tres")
+const BASE_THEME := preload("res://resources/themes/base_theme.tres")
+const INPUT_FONT := SECTION_FONT #preload("res://resources/fonts/actual/base/font_22.tres")
 const SLIDER_SCENE := preload("res://ui/menus/global/slider_option.tscn")
 const COLOR_OPTION_SCENE := preload("res://ui/menus/global/color_option.tscn")
 const MENU_BUTTON_SCRIPT := preload("res://ui/menus/global/my_menu_button.gd")
@@ -20,6 +22,7 @@ func build(schema_override: Dictionary = {}) -> void:
 	name = "Settings_%s" % mod_id.replace("-", "_")
 	if extra_config != null:
 		name += "_%s" % extra_config.config_name
+	theme = BASE_THEME
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	follow_focus = true
@@ -168,7 +171,8 @@ func _add_enum_field(config_path: String, property_schema: Dictionary, label_tex
 	dropdown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dropdown.size_flags_stretch_ratio = 1.0
 	label.size_flags_stretch_ratio = 1.0
-	_style_option_button(dropdown)
+	# OptionButton is Brotato's native dropdown. The base theme supplies its
+	# arrow, button states, popup panel, and popup font.
 	var choices = property_schema.get("enum", [])
 	var names = property_schema.get("enumNames", choices)
 	var selected = 0
@@ -195,14 +199,14 @@ func _add_text_field(config_path: String, property_schema: Dictionary, label_tex
 		text_edit.rect_min_size.y = float(property_schema.get("min_height", 100.0))
 		text_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_edit.wrap_enabled = true
-		_style_text_input(text_edit)
+		_apply_text_edit_style(text_edit)
 		text_edit.connect("text_changed", self, "_on_text_edit_changed", [config_path, text_edit])
 		container.add_child(text_edit)
 	else:
 		var line_edit = LineEdit.new()
 		line_edit.text = str(current_value)
 		line_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_style_text_input(line_edit)
+		_apply_line_edit_style(line_edit)
 		line_edit.connect("text_changed", self, "_on_value_changed", [config_path])
 		container.add_child(line_edit)
 	_apply_tooltip(container, property_schema)
@@ -218,7 +222,7 @@ func _add_array_field(config_path: String, property_schema: Dictionary, label_te
 	input.text = JSON.print(current_value)
 	input.rect_min_size.y = float(property_schema.get("min_height", 90.0))
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_text_input(input)
+	_apply_text_edit_style(input)
 	input.connect("focus_exited", self, "_on_array_submitted", [config_path, input])
 	container.add_child(input)
 	_apply_tooltip(container, property_schema)
@@ -315,51 +319,55 @@ func _apply_tooltip(control: Control, property_schema: Dictionary) -> void:
 
 
 func _make_section_style() -> StyleBoxFlat:
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.035, 0.04, 0.62)
-	style.border_color = Color(0.24, 0.32, 0.29, 0.95)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
+	# Nested settings follow the dark, lightly separated rows used by Brotato's
+	# options menu instead of looking like a separate card.
+	var style = BASE_THEME.get_stylebox("panel", "PanelContainer").duplicate()
+	style.bg_color = Color(0, 0, 0, 0.38)
+	style.border_color = Color(0.45, 0.45, 0.45, 0.45)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
 	return style
 
 
-func _make_input_style(focused: bool) -> StyleBoxFlat:
+func _apply_line_edit_style(control: LineEdit) -> void:
+	control.theme = BASE_THEME
+	control.add_stylebox_override("normal", _make_base_input_style(false))
+	control.add_stylebox_override("focus", _make_base_input_style(true))
+	control.add_stylebox_override("hover", _make_base_input_style(false))
+	control.add_font_override("font", INPUT_FONT)
+	control.add_color_override("font_color", Color(1, 1, 1, 1))
+	control.add_color_override("font_color_selected", Color(1, 1, 1, 1))
+	control.add_color_override("selection_color", Color(0.25, 0.4, 0.52, 0.9))
+
+
+func _apply_text_edit_style(control: TextEdit) -> void:
+	control.theme = BASE_THEME
+	control.add_stylebox_override("normal", _make_base_input_style(false))
+	control.add_stylebox_override("focus", _make_base_input_style(true))
+	control.add_stylebox_override("read_only", _make_base_input_style(false))
+	control.add_font_override("font", INPUT_FONT)
+	control.add_color_override("font_color", Color(1, 1, 1, 1))
+	control.add_color_override("selection_color", Color(0.25, 0.4, 0.52, 0.9))
+
+
+func _make_base_input_style(focused: bool) -> StyleBoxFlat:
+	# These values mirror LineEdit and TextEdit in base_theme.tres. Build the
+	# style locally so each input gets an explicit stylebox instead of relying
+	# on inherited theme lookup.
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.035, 0.045, 0.92)
-	style.border_color = Color(0.38, 0.48, 0.43, 1.0) if focused else Color(0.17, 0.23, 0.22, 1.0)
-	style.set_border_width_all(2 if focused else 1)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	style.bg_color = Color(0, 0, 0, 0.784314) if focused else Color(0, 0, 0, 0.9)
+	style.border_color = Color(0, 0, 0, 0.784314) if focused else Color(0, 0, 0, 0.9)
+	style.set_border_width_all(1 if focused else 0)
 	style.set_corner_radius_all(5)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 7
-	style.content_margin_bottom = 7
 	return style
-
-
-func _style_text_input(control: Control) -> void:
-	control.add_stylebox_override("normal", _make_input_style(false))
-	control.add_stylebox_override("focus", _make_input_style(true))
-	if control is LineEdit:
-		control.add_stylebox_override("hover", _make_input_style(false))
-		control.add_color_override("font_color", Color(0.96, 0.96, 0.93))
-		control.add_color_override("font_color_selected", Color(1, 1, 1))
-		control.add_color_override("selection_color", Color(0.22, 0.48, 0.31, 0.9))
-	elif control is TextEdit:
-		control.add_stylebox_override("read_only", _make_input_style(false))
-		control.add_color_override("font_color", Color(0.96, 0.96, 0.93))
-		control.add_color_override("selection_color", Color(0.22, 0.48, 0.31, 0.9))
-
-
-func _style_option_button(control: OptionButton) -> void:
-	control.add_stylebox_override("normal", _make_input_style(false))
-	control.add_stylebox_override("hover", _make_input_style(true))
-	control.add_stylebox_override("focus", _make_input_style(true))
-	control.add_stylebox_override("pressed", _make_input_style(true))
-	control.add_color_override("font_color", Color(0.96, 0.96, 0.93))
 
 
 func _add_help_text(parent: Node, text: String) -> void:

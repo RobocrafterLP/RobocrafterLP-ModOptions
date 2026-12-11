@@ -42,7 +42,16 @@ Check the mod files for updated compatibility information.
 This mod includes example toggle, slider, dropdown, text, color, and nested
 settings so you can preview the available controls in the Mods tab.
 
+[h2]Credits[/h2]
+Inspired by these Brotato mod configuration projects:
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3598984651]Oudstand's Mod Options[/url] — Oudstand is credited as creator and maintainer. L10nM4st3r is credited for performance improvements, native Mods-tab integration, sidebar navigation, and controller support.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2944608034]Mod Options[/url] — Pasha, KANA, wl, and dami are listed as creators on the Workshop page.
+[/list]
+RobocrafterLP-ModOptions is an independent project and is not affiliated with
+the creators of these Workshop mods.
+
 ---
 
-Source code and developer documentation: see the GitHub repository for
-RobocrafterLP-ModOptions.
+Source code and developer documentation:
+[url=https://github.com/RobocrafterLP/RobocrafterLP-ModOptions]GitHub repository[/url]

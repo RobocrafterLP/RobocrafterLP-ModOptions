@@ -1,19 +1,36 @@
 {
 	"name": "ModOptions",
 	"namespace": "RobocrafterLP",
-	"version_number": "1.0.0",
+	"version_number": "1.0.1",
 	"description": "Manifest-driven configuration screens and per-mod settings storage.",
 	"website_url": "",
-	"dependencies": [],
+	"dependencies": [
+
+	],
 	"extra": {
 		"godot": {
-			"authors": ["RobocrafterLP"],
-			"optional_dependencies": [],
-			"compatible_game_version": ["1.2.0.0"],
-			"compatible_mod_loader_version": ["6.2.0"],
-			"incompatibilities": [],
-			"load_before": [],
-			"tags": ["utility", "configuration"],
+			"authors": [
+				"RobocrafterLP"
+			],
+			"optional_dependencies": [
+
+			],
+			"compatible_game_version": [
+				"1.2.0.0"
+			],
+			"compatible_mod_loader_version": [
+				"6.2.0"
+			],
+			"incompatibilities": [
+
+			],
+			"load_before": [
+
+			],
+			"tags": [
+				"utility",
+				"configuration"
+			],
 			"config_schema": {
 				"title": "Mod Options Sample",
 				"description": "Example settings showing the supported manifest controls.",
@@ -36,8 +53,16 @@
 					"sample_dropdown": {
 						"type": "string",
 						"title": "Example dropdown",
-						"enum": ["low", "medium", "high"],
-						"enumNames": ["Low", "Medium", "High"],
+						"enum": [
+							"low",
+							"medium",
+							"high"
+						],
+						"enumNames": [
+							"Low",
+							"Medium",
+							"High"
+						],
 						"default": "medium"
 					},
 					"sample_text": {
